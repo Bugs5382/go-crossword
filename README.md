@@ -2,7 +2,7 @@
 
 > 🧭 Deterministic, dense crossword generator in Go. You bring the word list and the clues; it brings the grid.
 
-Status: under construction. The API lands through the [v0.1.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
+Status: under construction. The API lands through the [v1.0.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
 
 ## ✨ What it does
 
@@ -12,8 +12,6 @@ Status: under construction. The API lands through the [v0.1.0 milestone](https:/
 - 🎚 A **difficulty setting** made of two plain knobs: how dense the grid is, and how common the words must be. Presets are just named combinations of those knobs.
 - 📝 **Your clues, your way.** Pass word and clue pairs, or words only and add clues to the slots later. The package never writes clues.
 - ✅ A **validity checker** for any grid, a checker for a filled grid, and a `Version` stamped on every puzzle.
-
-It is Go only: no Node.js, no JavaScript wrapper, no WebAssembly.
 
 ## 📦 Install
 

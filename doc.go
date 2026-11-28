@@ -17,7 +17,7 @@
 // The search counts steps rather than time, so a seed gives the same grid on
 // every run, within one Version. Difficulty is size, a Density target and a
 // CommonShare of the word list; Presets names four combinations and Score
-// measures a finished grid. Clue handling is still to come; see the v0.1.0
+// measures a finished grid. Clue handling is still to come; see the v1.0.0
 // milestone.
 package crossword
 
