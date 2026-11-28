@@ -1,0 +1,45 @@
+package crossword_test
+
+/*
+Apache License 2.0
+
+Copyright 2026 Shane
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+import (
+	"fmt"
+
+	crossword "github.com/Bugs5382/go-crossword"
+)
+
+func ExampleValidate() {
+	words, _ := crossword.NewWordList([]crossword.Entry{
+		{Word: "add"}, {Word: "pea"}, {Word: "end"},
+		{Word: "ape"}, {Word: "den"}, {Word: "dad"},
+	})
+	// A 3x3 word square: three across words and three down words.
+	p, _ := crossword.NewPuzzle([]string{"ADD", "PEA", "END"})
+	fmt.Println(len(crossword.Validate(p, words, crossword.DefaultRules())))
+
+	// Change one letter and two runs stop being words.
+	bad, _ := crossword.NewPuzzle([]string{"ADD", "PEA", "ENT"})
+	for _, problem := range crossword.Validate(bad, words, crossword.DefaultRules()) {
+		fmt.Println(problem.Message)
+	}
+	// Output:
+	// 0
+	// "ENT" is not in the word list
+	// "DAT" is not in the word list
+}
