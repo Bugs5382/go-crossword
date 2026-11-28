@@ -5,13 +5,13 @@ hook-enforced rules). Keep this file current when the build, layout, or public A
 
 ## What this is
 
-Deterministic dense crossword generator in Go. The caller supplies the ranked word list and the clues; the package carries neither.
+Deterministic dense crossword generator in Go. The caller supplies the word list (with an optional commonness score) and the clues; the package carries neither.
 
 A Go library only: no Node.js, no JavaScript or WebAssembly wrapper, no npm, no node_modules, no Node tooling or CI steps. Rules to keep when changing it: every across and down run of two or more letters must be a word from the caller's list; output is deterministic from the seed, the word list and the `Version` constant (bumped when the solver changes); search is limited by a node budget, never by a clock; no word lists or clues are committed unless their licence clearly allows it.
 
 ## Using go-crossword
 
-Consumers call `Generate` with a seed, a level and their word list, then read the `Puzzle`. Clues come from the caller. Entry points are added through the v0.1.0 milestone.
+Consumers call `Generate` with a seed, options (size, shape, density, commonness limits) and their word list, then read the `Puzzle`. Clues come from the caller. Entry points are added through the v0.1.0 milestone.
 
 ## Layout
 
@@ -48,5 +48,6 @@ Follow the logging rules in `CLAUDE.md`. In short:
 - Open every PR as a draft. CI skips drafts, so run the full checks locally, push once they pass,
   and mark the PR ready when the work is finished; see CLAUDE.md "CI and Actions minutes".
 - Go only. Do not add package.json, npm, WASM or any Node tooling.
+- Stay generic: no product names, product word lists, clues or level names in code, tests, examples or docs. Callers map their own names onto the options.
 - Commits carry a DCO sign-off (`git commit -s`); CI checks it.
 - No attribution trailers and no AI references anywhere.

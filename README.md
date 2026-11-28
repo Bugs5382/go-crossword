@@ -1,17 +1,17 @@
 # go-crossword 🧩
 
-> 🧭 Deterministic, dense crossword generator in Go. You bring the word list; it brings the grid.
+> 🧭 Deterministic, dense crossword generator in Go. You bring the word list and the clues; it brings the grid.
 
 Status: under construction. The API lands through the [v0.1.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
 
 ## ✨ What it does
 
-- 🎲 Builds a grid from a **seed**: the same seed, word list and generator `Version` give the same grid.
+- 🎲 Builds a grid from a **seed**: the same seed, word list, options and generator `Version` give the same grid.
 - 🔤 **Dense fills only.** Every across and down run of two or more letters is a real word from your list, so a 3x3 box is a full word square. No sparse skeletons.
-- 📐 Four sizes: **Mini 5x5** (a full word square, no black squares), **Easy 9x9**, **Medium 13x13**, **Expert 15x15**.
-- 🎚 **Difficulty** comes from the grid size and how rare the words are, using the ranks you give each word.
-- 📝 A **clue-slot model**: the generator lists the slots and answers; you supply the clues.
-- ✅ A **validity checker** for any grid, and a check for a player's filled grid.
+- 📐 **Any grid size and shape** you ask for, from a small square with no black squares up to a large grid with symmetric black squares.
+- 🎚 A **difficulty setting** made of two plain knobs: how dense the grid is, and how common the words must be. Presets are just named combinations of those knobs.
+- 📝 **Your clues, your way.** Pass word and clue pairs, or words only and add clues to the slots later. The package never writes clues.
+- ✅ A **validity checker** for any grid, a checker for a filled grid, and a `Version` stamped on every puzzle.
 
 It is Go only: no Node.js, no JavaScript wrapper, no WebAssembly.
 
@@ -23,7 +23,7 @@ go get github.com/Bugs5382/go-crossword
 
 ## 📚 Word lists
 
-go-crossword **ships no words**. You pass in a list of words with a rank each (0 is the commonest). Any list works; these are good starting points and are credited here:
+go-crossword **ships no words and no clues**. You pass in your own list: each entry is a word, with an optional commonness score (lower means more common) and an optional clue. Any list works; these are good starting points and are credited here:
 
 | List | By | Licence |
 |---|---|---|

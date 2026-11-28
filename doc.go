@@ -3,7 +3,8 @@
 //
 // Every across and down run of two or more letters in a generated grid is a
 // word from that list. The package carries no words and no clues of its own:
-// the caller passes in ranked words, and later the clues for each slot.
+// the caller passes in any word list, with an optional commonness score and an
+// optional clue per word, and may add clues to the slots later.
 //
 // The package is under construction; see the v0.1.0 milestone.
 package crossword
