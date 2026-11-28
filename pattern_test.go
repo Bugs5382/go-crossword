@@ -19,6 +19,7 @@ limitations under the License.
 */
 
 import (
+	"math"
 	"reflect"
 	"strings"
 	"testing"
@@ -53,7 +54,7 @@ func TestMakePatternIsValidAndDense(t *testing.T) {
 			if tc.sym && !symmetricShape(rows) {
 				t.Errorf("%+v seed %d: not symmetric:\n%s", tc, seed, strings.Join(rows, "\n"))
 			}
-			target := int(tc.frac * float64(tc.rows*tc.cols))
+			target := int(math.Round(tc.frac * float64(tc.rows*tc.cols)))
 			if got := countBlocks(rows); got > target || got < target/2 {
 				t.Errorf("%+v seed %d: %d blocks, want between %d and %d", tc, seed, got, target/2, target)
 			}

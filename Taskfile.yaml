@@ -27,6 +27,12 @@ tasks:
     desc: Run tests with coverage reporting
     cmds:
       - go test ./... -cover
+  bench:
+    desc: Print how often and how fast each preset fills (not run in CI). Needs LIST=<file of "word [commonness]" lines>.
+    requires:
+      vars: [LIST]
+    cmds:
+      - CROSSWORD_BENCH=1 CROSSWORD_BENCH_LIST={{.LIST}} go test -run TestBenchTable -v -timeout 60m .
   lint:
     desc: Run all linters
     deps: [test]

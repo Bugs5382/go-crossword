@@ -22,12 +22,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 )
 
 var (
 	// ErrBadOptions is returned, wrapped, when Options cannot be used.
 	ErrBadOptions = errors.New("crossword: bad options")
+	// ErrDensityNotMet is returned, wrapped, when StrictDensity is set and the
+	// puzzle found is less dense than the target.
+	ErrDensityNotMet = errors.New("crossword: density target not met")
 	// ErrNoFill is returned when no attempt found a fill within its budget.
 	ErrNoFill = errors.New("crossword: no fill found")
 )
@@ -59,6 +63,24 @@ type Options struct {
 	// MaxCommonness keeps out words whose commonness is above it. Nil means
 	// no limit. Theme words ignore it.
 	MaxCommonness *int
+
+	// CommonShare, when above zero, keeps only the commonest share of the whole
+	// list (0.4 keeps the commonest 40 percent of its words), whatever scale the
+	// commonness numbers use. Words tied at the cut are all kept. It combines
+	// with MaxCommonness: both limits apply. Theme words ignore it.
+	CommonShare float64
+
+	// Density is a target, not a promise: the share of cells that should be
+	// white, from 0.5 to 1. Zero means no target. With a target the generator
+	// draws the densest shapes first (black squares: 1 - Density of the cells)
+	// and, when a fill is not found within the budget, relaxes step by step
+	// toward BlockFraction, which then acts as the most black it will accept.
+	// The first fill found is returned, so it is the densest one the budget
+	// allowed. The puzzle reports the density it reached and the target; a
+	// missed target is not an error unless StrictDensity is set. A Pattern
+	// fixes the shape, so Density can then only be checked.
+	Density       float64
+	StrictDensity bool
 
 	// Theme words are placed first, each in a slot of its own length. Every
 	// one must be in the word list.
@@ -96,7 +118,7 @@ func Generate(ctx context.Context, words *WordList, o Options) (*Puzzle, error) 
 		theme[i] = strings.ToUpper(strings.TrimSpace(w))
 		keep[theme[i]] = true
 	}
-	ix := buildIndex(words, o.MinWordLen, maxLen, o.MaxCommonness, keep)
+	ix := buildIndex(words, o.MinWordLen, maxLen, o.commonnessLimit(words), keep)
 	rng := newRNG(o.Seed)
 
 	for attempt := 0; attempt < o.Attempts; attempt++ {
@@ -106,7 +128,7 @@ func Generate(ctx context.Context, words *WordList, o Options) (*Puzzle, error) 
 		rows := pattern
 		if len(o.Pattern) == 0 {
 			var ok bool
-			if rows, ok = makePattern(o.Rows, o.Cols, o.BlockFraction, o.Symmetric, o.MinWordLen, o.MaxWordLen, rng); !ok {
+			if rows, ok = makePattern(o.Rows, o.Cols, o.blockFraction(attempt), o.Symmetric, o.MinWordLen, o.MaxWordLen, rng); !ok {
 				continue
 			}
 		}
@@ -127,6 +149,35 @@ func Generate(ctx context.Context, words *WordList, o Options) (*Puzzle, error) 
 		}
 	}
 	return nil, fmt.Errorf("%w after %d attempts", ErrNoFill, o.Attempts)
+}
+
+// commonnessLimit combines MaxCommonness and CommonShare into one limit.
+func (o *Options) commonnessLimit(words *WordList) *int {
+	limit := o.MaxCommonness
+	if o.CommonShare > 0 && o.CommonShare < 1 {
+		sorted := words.sorted()
+		cut := sorted[int(math.Ceil(o.CommonShare*float64(len(sorted))))-1].Commonness
+		if limit == nil || cut < *limit {
+			limit = &cut
+		}
+	}
+	return limit
+}
+
+// blockFraction is the share of black squares to aim for on a given attempt.
+// Without a density target it is BlockFraction. With one it starts at the
+// densest shape (1 - Density) and relaxes evenly toward BlockFraction, so the
+// earliest attempts are the densest.
+func (o *Options) blockFraction(attempt int) float64 {
+	if o.Density == 0 {
+		return o.BlockFraction
+	}
+	lo := 1 - o.Density
+	hi := math.Max(o.BlockFraction, lo)
+	if o.StrictDensity || o.Attempts < 2 {
+		hi = lo
+	}
+	return lo + (hi-lo)*float64(attempt)/float64(o.Attempts-1)
 }
 
 func bad(format string, a ...any) error {
@@ -154,6 +205,12 @@ func (o *Options) resolve(words *WordList) ([]string, error) {
 	}
 	if o.BlockFraction < 0 || o.BlockFraction > 0.5 {
 		return nil, bad("BlockFraction %v is outside 0 to 0.5", o.BlockFraction)
+	}
+	if o.CommonShare < 0 || o.CommonShare > 1 {
+		return nil, bad("CommonShare %v is outside 0 to 1", o.CommonShare)
+	}
+	if o.Density != 0 && (o.Density < 0.5 || o.Density > 1) {
+		return nil, bad("Density %v is outside 0.5 to 1 (0 for no target)", o.Density)
 	}
 
 	pattern := o.Pattern
@@ -210,6 +267,10 @@ func (o *Options) finish(rows []string, words *WordList) (*Puzzle, error) {
 	}
 	p.Seed = o.Seed
 	p.WordListFingerprint = words.Fingerprint()
+	p.DensityTarget = o.Density
+	if o.StrictDensity && o.Density > 0 && p.Density < o.Density-1e-9 {
+		return nil, fmt.Errorf("%w: reached %.3f, wanted %.3f", ErrDensityNotMet, p.Density, o.Density)
+	}
 	rules := Rules{MinWordLen: o.MinWordLen, FullyCrossed: true, Connected: true, Symmetric: o.Symmetric}
 	if ps := Validate(p, words, rules); len(ps) != 0 {
 		return nil, fmt.Errorf("crossword: internal: generated grid is invalid: %s", ps[0].Message)
