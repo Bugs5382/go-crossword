@@ -5,36 +5,27 @@ hook-enforced rules). Keep this file current when the build, layout, or public A
 
 ## What this is
 
-Deterministic dense crossword generator in Go with a WASM build for Node and browsers
+Deterministic dense crossword generator in Go. The caller supplies the ranked word list and the clues; the package carries neither.
 
-<!-- Fill in: what the project does, what it ships (library, service, action, CLI), and the one or
-two things an agent must understand before changing it. -->
+A Go library only: no Node.js, no JavaScript or WebAssembly wrapper, no npm, no node_modules, no Node tooling or CI steps. Rules to keep when changing it: every across and down run of two or more letters must be a word from the caller's list; output is deterministic from the seed, the word list and the `Version` constant (bumped when the solver changes); search is limited by a node budget, never by a clock; no word lists or clues are committed unless their licence clearly allows it.
 
 ## Using go-crossword
 
-<!-- If this project is consumed by others (a library/plugin/action), describe the contract a
-consumer must respect: the single entry point, the public surface, required options, and anything
-that must not be bypassed. Delete this section for a leaf application. -->
+Consumers call `Generate` with a seed, a level and their word list, then read the `Puzzle`. Clues come from the caller. Entry points are added through the v0.1.0 milestone.
 
 ## Layout
 
-<!-- The directories that matter and what lives in each. Keep it short; point at the entry points. -->
+The main package sits at the module root. Solver internals go under `internal/` once they exist.
 
-- `src/` - <what>
-- `<tests dir>/` - <what>
+- `doc.go` - package documentation
+- `.github/workflows/` - CI (Go lint and test, security, golic, DCO, PR checks)
 
 ## Build, test, lint
 
-<!-- The exact commands. Pull these from package.json scripts (npm), the Taskfile (Go/Task), or
-pyproject (Python) so they stay accurate. -->
-
-- Build: `<command>`
-- Test: `<command>` (note any service/fixture the integration tests require)
-- Lint: `<command>`
-- Package checks (npm packages), after a build: `npm run check:pack` (contents and ceiling),
-  `npm run check:pack:growth` (growth against the last release), `npm run check:install`
-  (install the tarball, import ESM and CJS); see CLAUDE.md "npm package contents"
-- License headers / docs: `<command>`
+- Build: `task build` (`go build ./...`)
+- Test: `task test` (`go test ./...`); no service or fixture is needed
+- Lint: `task lint` (gofmt, golangci-lint, yamllint)
+- License headers: `task license` (check) and `task license:fix` (golic writes the Apache-2.0 header; needs `$(go env GOPATH)/bin` on PATH)
 
 ## Logging
 
@@ -56,4 +47,6 @@ Follow the logging rules in `CLAUDE.md`. In short:
   `.claude/hooks` (run `bash .claude/hooks/install.sh` once per clone).
 - Open every PR as a draft. CI skips drafts, so run the full checks locally, push once they pass,
   and mark the PR ready when the work is finished; see CLAUDE.md "CI and Actions minutes".
-- <project-specific conventions, non-obvious constraints, and traps an agent should know>
+- Go only. Do not add package.json, npm, WASM or any Node tooling.
+- Commits carry a DCO sign-off (`git commit -s`); CI checks it.
+- No attribution trailers and no AI references anywhere.

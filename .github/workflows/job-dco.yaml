@@ -1,0 +1,34 @@
+name: DCO
+# Every commit in a pull request must carry a Signed-off-by line that matches
+# its author. Drafts are skipped; the check runs when the PR is marked ready.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  dco:
+    name: 🖋 DCO
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check Signed-off-by on every commit
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          fail=0
+          for c in $(git rev-list --no-merges "origin/${BASE_REF}..HEAD"); do
+            author="$(git log -1 --format='%an <%ae>' "$c")"
+            if ! git log -1 --format=%B "$c" | grep -qiF "Signed-off-by: ${author}"; then
+              echo "Commit ${c} has no 'Signed-off-by: ${author}' line (use git commit -s)."
+              fail=1
+            fi
+          done
+          exit "$fail"
