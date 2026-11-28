@@ -6,7 +6,12 @@
 // the caller passes in any word list, with an optional commonness score and an
 // optional clue per word, and may add clues to the slots later.
 //
-// The package is under construction; see the v0.1.0 milestone.
+// Build a WordList from your own Entry values, make a Puzzle from rows of
+// letters with NewPuzzle, and check it with Validate and DefaultRules. A
+// Puzzle has a versioned JSON form (Decode reads it back). Generating grids,
+// difficulty presets and clue handling are still to come; see the v0.1.0
+// milestone. Version names the generator; a seed gives the same grid only
+// within one Version.
 package crossword
 
 /*
