@@ -1,0 +1,7 @@
+go-crossword
+Copyright 2026 Shane
+
+This product includes no word lists, clues or other third-party data. Word lists
+named in the README (SCOWL, ENABLE) are used only by an optional test that
+downloads them when the caller asks for it; they are not part of this
+distribution.

@@ -1,4 +1,27 @@
-// Package crossword is Deterministic dense crossword generator in Go with a WASM build for Node and browsers
+// Package crossword builds dense, seeded crossword grids from a word list the
+// caller supplies.
 //
-// Replace this scaffold with the package's real implementation.
+// Every across and down run of two or more letters in a generated grid is a
+// word from that list. The package carries no words and no clues of its own:
+// the caller passes in ranked words, and later the clues for each slot.
+//
+// The package is under construction; see the v0.1.0 milestone.
 package crossword
+
+/*
+Apache License 2.0
+
+Copyright 2026 Shane
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
