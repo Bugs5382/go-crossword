@@ -42,6 +42,21 @@ problems := crossword.Validate(puzzle, words, crossword.DefaultRules()) // empty
 
 A size with `BlockFraction: 0` gives a full word square. Pass `Pattern` to fix the black squares yourself, `MaxCommonness` to keep out rare words, and `Theme` to place chosen words first. The search is limited by a step budget, not a clock, so the same seed gives the same grid within one `Version`.
 
+## 💡 Clues and checking
+
+The generator never writes clues. Set them by slot, take them from the word list, and see what is missing:
+
+```go
+puzzle, _ = puzzle.WithClues(map[crossword.SlotKey]string{"1A": "Total", "2D": "Pod seed"})
+puzzle = puzzle.WithListClues(words) // fills the slots that have none from Entry.Clue
+missing := puzzle.Unclued()          // slots still without a clue
+
+view := puzzle.PublicView()          // shape, numbers, lengths, clues; no letters, no seed
+res, err := crossword.Check(puzzle, playerGrid) // Complete, Correct, Wrong and Empty cells
+```
+
+Keep the `Puzzle` on the server and send only `PublicView()` to the player. `Check` takes the player's grid row by row, one byte per cell (a letter, or `.` or a space for an empty cell), and ignores black squares.
+
 ## 🎚 Difficulty
 
 Difficulty is made of three plain knobs, and none of them names a skill level:

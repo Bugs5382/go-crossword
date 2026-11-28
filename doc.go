@@ -17,8 +17,13 @@
 // The search counts steps rather than time, so a seed gives the same grid on
 // every run, within one Version. Difficulty is size, a Density target and a
 // CommonShare of the word list; Presets names four combinations and Score
-// measures a finished grid. Clue handling is still to come; see the v1.0.0
-// milestone.
+// measures a finished grid.
+//
+// Clues come from the caller: WithClues sets them by slot ("12A", "3D"),
+// WithListClues takes them from the word list, and Unclued lists the slots
+// that still have none. PublicView gives a client the grid shape, numbers,
+// lengths and clues with no letter in it, and Check compares a player's grid
+// with the answers on the server.
 package crossword
 
 /*
