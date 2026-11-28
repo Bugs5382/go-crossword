@@ -2,7 +2,7 @@
 
 > 🧭 Deterministic, dense crossword generator in Go. You bring the word list and the clues; it brings the grid.
 
-Status: under construction. The API lands through the [v1.0.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
+Status: the API is complete for the [v1.0.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged or released yet.
 
 ## ✨ What it does
 
@@ -57,6 +57,21 @@ res, err := crossword.Check(puzzle, playerGrid) // Complete, Correct, Wrong and 
 
 Keep the `Puzzle` on the server and send only `PublicView()` to the player. `Check` takes the player's grid row by row, one byte per cell (a letter, or `.` or a space for an empty cell), and ignores black squares.
 
+## 🧭 Usage guide
+
+1. **Build a word list.** `NewWordList` takes entries (`Word`, optional `Commonness`, optional `Clue`), upper-cases them and drops anything that is not A to Z or is shorter than two letters (`Rejected()` lists them).
+2. **Pick a size.** Use `PresetByName("small")` and `Preset.Options(seed)`, or fill `Options` yourself.
+3. **Generate.** `Generate(ctx, words, opts)` returns a `*Puzzle` or an error. Search is bounded by a step budget, so a hard request returns `ErrNoFill` or `ErrDensityNotMet` instead of running forever; relax the density, use a larger share of the list, or try another seed.
+4. **Validate.** `Validate(puzzle, words, DefaultRules())` returns the broken rules, if any. It also works on grids you built yourself with `NewPuzzle`.
+5. **Add clues.** `WithClues` by slot key, or `WithListClues`; `Unclued()` shows what is missing.
+6. **Serve it.** Store the `Puzzle` with `json.Marshal` and read it back with `Decode`. Send players only `PublicView()`. Compare their grid with `Check`.
+
+### The Version rule
+
+The same seed gives the same grid **only within one `Version`**, with the same word list and options. `Version` changes whenever the solver could produce a different grid, and every puzzle records the `Version` and a word-list fingerprint it was made with. Store puzzles you need to keep as JSON rather than as a seed, and regenerate from a seed only on the `Version` that made it.
+
+Runnable examples are in [example_test.go](example_test.go); `go test` compiles and runs them, and `go doc` shows them.
+
 ## 🎚 Difficulty
 
 Difficulty is made of three plain knobs, and none of them names a skill level:
@@ -77,6 +92,13 @@ Measured with `task bench LIST=<file>` on a 172,823-word list in five commonness
 | huge | 15x15 | 0.8 | 6 of 6 | 1.6 s | 3.3 s | 0.84 (0.85) |
 
 Larger grids need a larger share of the list. In an earlier sweep 13x13 filled 2 of 4 grids at share 0.5 and 15x15 filled 4 of 6 at share 0.6 and none at 0.3 to 0.5 within the budget. Capping word length (`MaxWordLen`) cuts long runs but adds black squares: a 9x9 capped at 7 letters reached density 0.74 instead of 0.85, so `small` has no cap. Your list sets the real numbers, so run the bench on it.
+
+## 🙏 Credits
+
+- [SCOWL](https://github.com/en-wl/wordlist) by Kevin Atkinson, MIT-style licence. Its copyright and permission notice must stay with any copy of the list.
+- [ENABLE](https://github.com/dolph/dictionary), a public domain word list.
+
+Neither list is bundled. An optional test (`CROSSWORD_REAL_WORDS=1`) downloads a pinned ENABLE copy only when you ask for it.
 
 ## 🛠 Develop
 
