@@ -2,7 +2,7 @@
 
 > 🧭 Deterministic, dense crossword generator in Go. You bring the word list and the clues; it brings the grid.
 
-Status: under construction. The API lands through the [v0.1.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
+Status: under construction. The API lands through the [v1.0.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged yet.
 
 ## ✨ What it does
 

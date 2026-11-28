@@ -11,7 +11,7 @@ A Go library only: no Node.js, no JavaScript or WebAssembly wrapper, no npm, no 
 
 ## Using go-crossword
 
-Consumers call `Generate` with a seed, options (size, shape, density, commonness limits) and their word list, then read the `Puzzle`. Clues come from the caller. Entry points are added through the v0.1.0 milestone.
+Consumers call `Generate` with a seed, options (size, shape, density, commonness limits) and their word list, then read the `Puzzle`. Clues come from the caller. Entry points are added through the v1.0.0 milestone.
 
 ## Layout
 
