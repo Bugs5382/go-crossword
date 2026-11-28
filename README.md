@@ -13,8 +13,6 @@ Status: under construction. The API lands through the [v1.0.0 milestone](https:/
 - 📝 **Your clues, your way.** Pass word and clue pairs, or words only and add clues to the slots later. The package never writes clues.
 - ✅ A **validity checker** for any grid, a checker for a filled grid, and a `Version` stamped on every puzzle.
 
-It is Go only: no Node.js, no JavaScript wrapper, no WebAssembly.
-
 ## 📦 Install
 
 ```bash
