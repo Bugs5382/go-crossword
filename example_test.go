@@ -68,3 +68,19 @@ func ExampleGenerate() {
 	// DAD
 	// 0 problems
 }
+
+func ExampleCheck() {
+	p, _ := crossword.NewPuzzle([]string{"ADD", "PEA", "END"})
+	p, _ = p.WithClues(map[crossword.SlotKey]string{"1A": "Total", "1D": "Pod seed"})
+	fmt.Println(len(p.Unclued()), "slots still need a clue")
+
+	view := p.PublicView() // what a player is sent: no letters
+	fmt.Println(view.Cells, view.Slots[0].Clue)
+
+	res, _ := crossword.Check(p, "ADDPEAENT")
+	fmt.Println(res.Complete, res.Correct, res.Wrong)
+	// Output:
+	// 4 slots still need a clue
+	// ......... Total
+	// true false [{2 2}]
+}
