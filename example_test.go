@@ -19,6 +19,7 @@ limitations under the License.
 */
 
 import (
+	"context"
 	"fmt"
 
 	crossword "github.com/Bugs5382/go-crossword"
@@ -42,4 +43,28 @@ func ExampleValidate() {
 	// 0
 	// "ENT" is not in the word list
 	// "DAT" is not in the word list
+}
+
+func ExampleGenerate() {
+	var entries []crossword.Entry
+	for _, w := range []string{"add", "pea", "end", "ape", "den", "dad"} {
+		entries = append(entries, crossword.Entry{Word: w})
+	}
+	words, _ := crossword.NewWordList(entries)
+
+	// A 3x3 grid with no black squares has to be a word square.
+	p, err := crossword.Generate(context.Background(), words, crossword.Options{Seed: 7, Rows: 3, Cols: 3})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	for r := 0; r < p.Rows; r++ {
+		fmt.Println(p.Cells[r*p.Cols : (r+1)*p.Cols])
+	}
+	fmt.Println(len(crossword.Validate(p, words, crossword.DefaultRules())), "problems")
+	// Output:
+	// APE
+	// DEN
+	// DAD
+	// 0 problems
 }

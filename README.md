@@ -32,6 +32,18 @@ go-crossword **ships no words and no clues**. You pass in your own list: each en
 
 Check a list's licence yourself before you ship it. The tests commit only a tiny hand-made list. An optional test can download a pinned SCOWL or ENABLE file, checked by checksum, when you set an environment variable.
 
+## 🚀 Use
+
+```go
+words, _ := crossword.NewWordList(entries) // your own words, optional commonness and clue
+puzzle, err := crossword.Generate(ctx, words, crossword.Options{
+	Seed: 42, Rows: 9, Cols: 9, BlockFraction: 0.18, Symmetric: true,
+})
+problems := crossword.Validate(puzzle, words, crossword.DefaultRules()) // empty when valid
+```
+
+A size with `BlockFraction: 0` gives a full word square. Pass `Pattern` to fix the black squares yourself, `MaxCommonness` to keep out rare words, and `Theme` to place chosen words first. The search is limited by a step budget, not a clock, so the same seed gives the same grid within one `Version`.
+
 ## 🛠 Develop
 
 ```bash
