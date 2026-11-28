@@ -44,11 +44,33 @@ problems := crossword.Validate(puzzle, words, crossword.DefaultRules()) // empty
 
 A size with `BlockFraction: 0` gives a full word square. Pass `Pattern` to fix the black squares yourself, `MaxCommonness` to keep out rare words, and `Theme` to place chosen words first. The search is limited by a step budget, not a clock, so the same seed gives the same grid within one `Version`.
 
+## 🎚 Difficulty
+
+Difficulty is made of three plain knobs, and none of them names a skill level:
+
+- **Size** (`Rows`, `Cols`).
+- **Density**: `Density` is a *target* share of white cells, not a promise. The generator tries the densest shape first and relaxes toward `BlockFraction` (the most black it may use) while the step budget lasts. The puzzle reports `Density` (reached) and `DensityTarget`, so you can see the gap. Set `StrictDensity` to get an error instead of a sparser grid.
+- **Word commonness**: `CommonShare: 0.4` keeps only the commonest 40 percent of your list, whatever scale your commonness numbers use. `MaxCommonness` sets a limit in your own numbers.
+
+`Presets()` lists four combinations (`tiny` 5x5 full word square, `small` 9x9, `large` 13x13, `huge` 15x15; `PresetByName` finds one, `Preset.Options(seed)` gives the options). Map your own labels onto them, or build `Options` yourself. `Score(puzzle, words)` reports how dense a grid is and how common its words are.
+
+Measured with `task bench LIST=<file>` on a 172,823-word list in five commonness bands, one laptop core, 6 seeds per row, with the presets as shipped (the generator has no wall-clock limit; the bench stops a run after 60 s):
+
+| Preset | Size | Share | Filled | Median time | Slowest | Density reached (target) |
+|---|---|---|---|---|---|---|
+| tiny | 5x5 | 0.3 | 6 of 6 | 0.10 s | 0.11 s | 1.00 (1.00) |
+| small | 9x9 | 0.4 | 6 of 6 | 0.46 s | 0.78 s | 0.85 (0.85) |
+| large | 13x13 | 0.6 | 6 of 6 | 0.98 s | 1.3 s | 0.84 (0.85) |
+| huge | 15x15 | 0.8 | 6 of 6 | 1.6 s | 3.3 s | 0.84 (0.85) |
+
+Larger grids need a larger share of the list. In an earlier sweep 13x13 filled 2 of 4 grids at share 0.5 and 15x15 filled 4 of 6 at share 0.6 and none at 0.3 to 0.5 within the budget. Capping word length (`MaxWordLen`) cuts long runs but adds black squares: a 9x9 capped at 7 letters reached density 0.74 instead of 0.85, so `small` has no cap. Your list sets the real numbers, so run the bench on it.
+
 ## 🛠 Develop
 
 ```bash
 task build    # go build ./...
 task test     # go test ./...
+task bench LIST=words.txt  # fill rates and times per preset (not run in CI)
 task lint     # gofmt check + golangci-lint + yamllint
 task license  # check Apache-2.0 headers (golic)
 ```

@@ -86,6 +86,10 @@ type Puzzle struct {
 	Cells               string `json:"cells"`
 	Slots               []Slot `json:"slots"`
 	WordListFingerprint string `json:"wordListFingerprint,omitempty"`
+	// Density is the share of cells that are white. DensityTarget is the
+	// target the caller asked for, or zero.
+	Density       float64 `json:"density"`
+	DensityTarget float64 `json:"densityTarget,omitempty"`
 }
 
 // NewPuzzle builds a puzzle from rows of equal length and numbers its slots.
@@ -107,6 +111,7 @@ func NewPuzzle(rows []string) (*Puzzle, error) {
 		return nil, err
 	}
 	p.Slots = p.deriveSlots()
+	p.Density = p.whiteShare()
 	return p, nil
 }
 
@@ -140,6 +145,16 @@ func (p *Puzzle) checkCells() error {
 		}
 	}
 	return nil
+}
+
+func (p *Puzzle) whiteShare() float64 {
+	black := 0
+	for i := 0; i < len(p.Cells); i++ {
+		if p.Cells[i] == '#' {
+			black++
+		}
+	}
+	return 1 - float64(black)/float64(len(p.Cells))
 }
 
 func (p *Puzzle) white(r, c int) bool {

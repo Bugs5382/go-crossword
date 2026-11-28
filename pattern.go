@@ -18,7 +18,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-import "math/rand/v2"
+import (
+	"math"
+	"math/rand/v2"
+)
 
 // shapeOK reports whether a grid shape suits a dense fill: every run of white
 // cells is at least minLen long (and at most maxLen when that is above zero),
@@ -134,7 +137,7 @@ func drawPattern(rows, cols int, frac float64, sym bool, minLen, maxLen int, rng
 	}
 	blocks := countBlackCells(cells)
 
-	target := int(frac * float64(n))
+	target := int(math.Round(frac * float64(n)))
 	for fails := 0; blocks < target && fails < 20*n; {
 		i := rng.IntN(n)
 		add := 2
