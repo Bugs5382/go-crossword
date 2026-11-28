@@ -133,3 +133,19 @@ func (l *WordList) Fingerprint() string {
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }
+
+// sorted returns the entries ordered by commonness, then alphabetically, so
+// that any walk over the list is the same on every run.
+func (l *WordList) sorted() []Entry {
+	out := make([]Entry, 0, len(l.entries))
+	for _, e := range l.entries {
+		out = append(out, e)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Commonness != out[j].Commonness {
+			return out[i].Commonness < out[j].Commonness
+		}
+		return out[i].Word < out[j].Word
+	})
+	return out
+}

@@ -6,12 +6,17 @@
 // the caller passes in any word list, with an optional commonness score and an
 // optional clue per word, and may add clues to the slots later.
 //
-// Build a WordList from your own Entry values, make a Puzzle from rows of
-// letters with NewPuzzle, and check it with Validate and DefaultRules. A
-// Puzzle has a versioned JSON form (Decode reads it back). Generating grids,
-// difficulty presets and clue handling are still to come; see the v0.1.0
-// milestone. Version names the generator; a seed gives the same grid only
-// within one Version.
+// Build a WordList from your own Entry values, then call Generate with
+// Options to get a Puzzle: a grid whose every run of two or more letters is a
+// word from the list. The size and shape, the share of black squares, the
+// longest and shortest word, how common the words must be, and theme words to
+// place first are all options. Validate checks any grid, including one built
+// by hand with NewPuzzle, against a set of Rules. A Puzzle has a versioned JSON
+// form; Decode reads it back.
+//
+// The search counts steps rather than time, so a seed gives the same grid on
+// every run, within one Version. Difficulty presets and clue handling are
+// still to come; see the v0.1.0 milestone.
 package crossword
 
 /*

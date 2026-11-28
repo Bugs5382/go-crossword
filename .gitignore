@@ -12,3 +12,6 @@ plan/
 
 # local environment - copy .env.example to .env
 .env
+
+# Optional word list cache for the opt-in tests
+/testdata/cache/
