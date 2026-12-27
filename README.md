@@ -2,8 +2,6 @@
 
 > 🧭 Deterministic, dense crossword generator in Go. You bring the word list and the clues; it brings the grid.
 
-Status: the API is complete for the [v1.0.0 milestone](https://github.com/Bugs5382/go-crossword/milestone/1). Nothing is tagged or released yet.
-
 ## ✨ What it does
 
 - 🎲 Builds a grid from a **seed**: the same seed, word list, options and generator `Version` give the same grid.
